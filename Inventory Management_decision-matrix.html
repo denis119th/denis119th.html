@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Management Decision Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0C1F3D;--navy2:#1E3A5F;--pale:#EEF2F7;--red:#DC2626;--red-lt:#FEE2E2;--green:#16A34A;--green-lt:#DCFCE7;--amber:#D97706;--amber-lt:#FEF3C7;--border:#E5E7EB;--bg:#F8FAFC;--text:#111827;--muted:#6B7280;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);}
+.tnav{background:#fff;border-bottom:2px solid var(--border);padding:0 28px;display:flex;align-items:stretch;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.tbtn{display:flex;align-items:center;gap:7px;padding:14px 18px;font-size:12.5px;font-weight:700;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:inherit;transition:color .2s,border-color .2s;white-space:nowrap;}
+.tbtn:hover{color:var(--navy);}.tbtn.active{color:var(--navy);border-bottom-color:var(--red);}
+.tnum{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--muted);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.tbtn.active .tnum{background:var(--red);color:#fff;}.tbtn.done .tnum{background:var(--green);color:#fff;}.tbtn.done{color:var(--green);}
+.tsp{flex:1;}
+.tscbtn{display:flex;align-items:center;gap:6px;padding:7px 12px;margin:auto 0;font-size:12px;font-weight:700;color:var(--navy);border:1.5px solid var(--border);border-radius:7px;background:#fff;cursor:pointer;font-family:inherit;transition:all .2s;}
+.tscbtn:hover{border-color:var(--navy);background:var(--pale);}
+.panel{display:none;max-width:1200px;margin:0 auto;padding:24px 22px;}.panel.active{display:block;}
+.card{background:#fff;border-radius:11px;border:1px solid var(--border);margin-bottom:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.card-hdr{background:var(--navy);color:#fff;padding:11px 18px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;user-select:none;}
+.sdot{background:var(--red);color:#fff;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+.card-body{padding:20px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:10.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;}
+.fh{font-size:10.5px;color:var(--muted);line-height:1.4;}
+input[type=text],input[type=number],select{border:1.5px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;transition:border-color .2s;width:100%;}
+input:focus,select:focus{outline:none;border-color:var(--navy);}
+input[type=range]{width:100%;accent-color:var(--navy);border:none;}
+input::placeholder{color:#CBD5E1;}
+.why-toggle{font-size:10.5px;color:var(--navy);cursor:pointer;text-decoration:underline;text-underline-offset:2px;margin-top:2px;display:inline-block;user-select:none;}
+.why-box{background:linear-gradient(135deg,#F0F4FF,#E8F4FD);border:1px solid var(--navy);border-radius:6px;padding:8px 11px;font-size:11px;color:var(--navy2);line-height:1.5;margin-top:4px;display:none;}
+.why-box.open{display:block;}
+/* BUTTONS */
+.btn-p{background:var(--navy);color:#fff;border:none;padding:12px 32px;border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-p:hover{background:var(--navy2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(12,31,61,.25);}
+.btn-o{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-o:hover{background:var(--navy);color:#fff;}
+.btn-sm{padding:5px 11px;font-size:11.5px;}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--muted);padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy);}
+.preset-btn{border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;background:#fff;color:var(--navy);transition:all .18s;}
+.preset-btn:hover{border-color:var(--navy);background:var(--pale);}
+.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+/* SCORE CARDS */
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.score-card{border:2px solid var(--border);border-radius:11px;padding:16px;text-align:center;position:relative;overflow:hidden;transition:all .2s;}
+.score-card.winner{border-color:var(--green);background:var(--green-lt);}
+.score-card.runner{border-color:var(--navy);background:var(--pale);}
+.score-card.blocked{border-color:var(--red);background:var(--red-lt);opacity:.85;}
+.score-card.hybrid{border-color:var(--amber);background:var(--amber-lt);}
+.score-icon{font-size:28px;margin-bottom:8px;}
+.score-name{font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:8px;line-height:1.3;}
+.score-val{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;color:var(--navy);}
+.score-card.winner .score-val{color:var(--green);}
+.score-card.blocked .score-val{color:var(--red);}
+.score-card.hybrid .score-val{color:var(--amber);}
+.score-pct{font-size:11px;color:var(--muted);margin-top:3px;}
+.badge-win{position:absolute;top:8px;right:8px;background:var(--green);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+.badge-run{position:absolute;top:8px;right:8px;background:var(--navy);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+.badge-blk{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+.badge-hyb{position:absolute;top:8px;right:8px;background:var(--amber);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+.block-list{font-size:10px;color:var(--red);margin-top:5px;line-height:1.4;font-weight:600;}
+.hybrid-list{font-size:10px;color:var(--amber);margin-top:5px;line-height:1.4;font-weight:600;}
+/* NARRATIVE */
+.narrative-card{background:#fff;border:2px solid var(--green);border-radius:11px;padding:22px;margin-bottom:20px;position:relative;overflow:hidden;}
+.narrative-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--green),#4ADE80);}
+/* HEAD TO HEAD */
+.h2h-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.h2h-tbl th{background:var(--navy);color:#fff;padding:9px 13px;font-size:11px;font-weight:700;text-transform:uppercase;}
+.h2h-tbl th:first-child{text-align:left;}
+.h2h-tbl td{padding:9px 13px;border-bottom:1px solid var(--border);vertical-align:top;}
+.h2h-tbl td:first-child{font-weight:700;color:var(--navy);width:160px;}
+.h2h-tbl .row-win td:nth-child(2){color:var(--green);font-weight:800;}
+.h2h-tbl .row-draw td:nth-child(2),.h2h-tbl .row-draw td:nth-child(3){color:var(--muted);}
+.h2h-tbl tr:nth-child(even) td{background:#F9FAFB;}
+/* CRITERIA TABLE */
+.crit-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.crit-tbl th{background:var(--navy);color:#fff;padding:8px 11px;text-align:center;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.crit-tbl th:first-child{text-align:left;}
+.crit-tbl td{padding:8px 11px;border-bottom:1px solid var(--border);text-align:center;font-size:12px;}
+.crit-tbl td:first-child{text-align:left;font-weight:600;color:var(--navy);}
+.crit-tbl tr:nth-child(even) td{background:#F9FAFB;}
+.crit-tbl .tr-win td{background:#F0FDF4;}
+/* SENSITIVITY */
+.sens-item{border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:9px;}
+.sens-item.flip{border-color:var(--red);background:var(--red-lt);}
+.sens-item.watch{border-color:var(--amber);background:var(--amber-lt);}
+.sens-item.stable{border-color:var(--green);background:var(--green-lt);}
+/* WEIGHT SLIDER */
+.wt-group{margin-bottom:14px;padding:13px;background:#fff;border:1px solid var(--border);border-radius:9px;}
+.wt-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.wt-lbl{font-size:13px;font-weight:700;color:var(--navy);}
+.wt-val{font-size:13px;font-weight:800;color:var(--red);min-width:40px;text-align:right;}
+/* ALERTS */
+.alert{padding:9px 13px;border-radius:7px;font-size:11.5px;font-weight:500;display:flex;align-items:flex-start;gap:6px;margin-top:9px;line-height:1.5;}
+.al-a{background:var(--amber-lt);color:#92400E;border-left:3px solid var(--amber);}
+.al-r{background:var(--red-lt);color:#991B1B;border-left:3px solid var(--red);}
+.al-g{background:var(--green-lt);color:#14532D;border-left:3px solid var(--green);}
+.al-n{background:var(--pale);color:var(--navy);border-left:3px solid var(--navy);}
+/* SBAR */
+.sbar-wrap{width:100%;background:var(--border);border-radius:4px;height:8px;margin-top:7px;}
+.sbar{height:100%;border-radius:4px;transition:width .4s ease;}
+/* COLL */
+.coll-body{display:none;}.coll-body.open{display:block;}
+/* EMPTY */
+.empty-st{text-align:center;padding:52px 20px;color:var(--muted);}
+.empty-st .big{font-size:44px;margin-bottom:14px;}
+.empty-st .ttl{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+.empty-st .sub{font-size:12.5px;color:var(--muted);margin-bottom:20px;}
+/* CTA */
+.cta-bar{background:var(--navy);border-radius:11px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.cta-text{color:#fff;font-size:13px;font-weight:600;line-height:1.5;}
+.cta-text strong{color:#4ADE80;}
+.cta-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.cta-btn{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:8px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap;}
+.cta-btn:hover{background:rgba(255,255,255,.22);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.fade{animation:fadeUp .3s ease forwards;}
+@media print{.tnav{display:none;}.panel{display:block!important;padding:0;}}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:1fr 1fr;}.cta-bar{flex-direction:column;}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:1fr;}.tnav{padding:0 10px;}.tbtn{padding:12px 8px;font-size:11px;}}
+</style>
+</head>
+<body>
+
+<nav class="tnav">
+  <button class="tbtn active" onclick="goTab(0)" id="tab0"><span class="tnum">1</span>Questionnaire</button>
+  <button class="tbtn" onclick="goTab(1)" id="tab1"><span class="tnum">2</span>Results</button>
+  <button class="tbtn" onclick="goTab(2)" id="tab2"><span class="tnum">3</span>Weights</button>
+  <button class="tbtn" onclick="goTab(3)" id="tab3"><span class="tnum">4</span>Scenarios</button>
+  <div class="tsp"></div>
+  <button class="tscbtn" onclick="goTab(3)">💾 Scenarios</button>
+</nav>
+
+<!-- ══ TAB 1: QUESTIONNAIRE ══ -->
+<div class="panel active" id="panel0">
+
+  <div class="card">
+    <div class="card-hdr"><div class="sdot">1</div>Site Information</div>
+    <div class="card-body">
+      <div class="g4">
+        <div class="fg"><label class="fl">Site / Account Name</label><input type="text" id="siteName" placeholder="e.g. BSLC Bangkok"/></div>
+        <div class="fg"><label class="fl">Analyst</label><input type="text" id="analystName" placeholder="e.g. Denis"/></div>
+        <div class="fg"><label class="fl">Date</label><input type="text" id="reportDate" placeholder="e.g. June 2026"/></div>
+        <div class="fg"><label class="fl">Contract Type</label>
+          <select id="contractType" onchange="liveScore()">
+            <option value="closed">Closed-book (DHL absorbs cost)</option>
+            <option value="open">Open-book (customer reimburses)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLUTIONS TO EVALUATE -->
+  <div class="card">
+    <div class="card-hdr"><div class="sdot">★</div>Solutions to Evaluate</div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:13px;">Deselect solutions that are commercially unavailable or already ruled out. Minimum 2 required.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;" id="solToggles"></div>
+    </div>
+  </div>
+
+  <!-- SECTION A -->
+  <div class="card">
+    <div class="card-hdr" onclick="coll('secA')"><div class="sdot">A</div>Warehouse &amp; SKU Profile<span id="caretSecA" style="margin-left:auto;font-size:10px;font-weight:400;opacity:.65;">▼ Collapse</span></div>
+    <div class="coll-body open card-body" id="secA-body">
+      <div class="g4" style="margin-bottom:14px;">
+        <div class="fg"><label class="fl">Total Pallet Locations</label><input type="number" id="q_locs" value="6000" min="100" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_locs')">? Why this matters</span><div class="why-box" id="w_locs">Large sites (10,000+) make scissor lifts unaffordable and amplify drone/camera ROI.</div></div>
+        <div class="fg"><label class="fl">Rack Height (m)</label><input type="number" id="q_height" value="8" min="1" step="0.5" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_height')">? Why this matters</span><div class="why-box" id="w_height">Above 11m raises work-at-height risk. Scissor safety score drops. Cameras need better lenses. Drones need ≥500mm clearance above top load.</div></div>
+        <div class="fg"><label class="fl">Aisle Width (m)</label><input type="number" id="q_aisle" value="3.0" min="1" step="0.1" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_aisle')">? Why this matters</span><div class="why-box" id="w_aisle">Below 3m narrows the drone flight envelope and complicates manoeuvring. Speed and implementation risk are penalised.</div></div>
+        <div class="fg"><label class="fl">Ceiling Free Height (mm)</label><input type="number" id="q_ceiling" value="600" min="0" step="50" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_ceiling')">? Why this matters</span><div class="why-box" id="w_ceiling">Drones need ~500mm clearance above the top load to hover safely.</div></div>
+      </div>
+      <div class="g4" style="margin-bottom:14px;">
+        <div class="fg"><label class="fl">Double-Deep Racking (%)</label><input type="number" id="q_doubledep" value="0" min="0" max="100" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_dd')">? Why this matters</span><div class="why-box" id="w_dd">Drones cannot see behind the front pallet. Above 0%, drone counts a percentage of locations only — a manual method is needed for double-deep positions. Above 50%, drone is impractical.</div></div>
+        <div class="fg"><label class="fl">Partial Pallets (%)</label><input type="number" id="q_partial" value="10" min="0" max="100" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_partial')">? Why this matters</span><div class="why-box" id="w_partial">Above 75% blocks all vision solutions — labels are often hidden and AI shape counting unreliable. 25–75% reduces accuracy for drone AI. Below 25%, no impact.</div></div>
+        <div class="fg"><label class="fl">Label Standardisation</label><select id="q_label" onchange="liveScore()"><option value="standard">Standard (consistent)</option><option value="mixed">Mixed (variable)</option></select><span class="why-toggle" onclick="toggleWhy('w_label')">? Why this matters</span><div class="why-box" id="w_label">Mixed fonts/colours hurt OCR accuracy. Cameras lose accuracy score. Drones with AI case counting are more tolerant.</div></div>
+        <div class="fg"><label class="fl">Shrink-Wrap Glare?</label><select id="q_glare" onchange="liveScore()"><option value="no">No</option><option value="yes">Yes</option></select><span class="why-toggle" onclick="toggleWhy('w_glare')">? Why this matters</span><div class="why-box" id="w_glare">Gloss film whites out barcodes. Fixed-focus cameras take an accuracy hit. Angled drone cameras fare slightly better.</div></div>
+      </div>
+      <div class="g3">
+        <div class="fg"><label class="fl">Warehouse Type</label><select id="q_ambient" onchange="liveScore()"><option value="ambient">Ambient</option><option value="chilled">Chilled</option><option value="frozen">Frozen</option></select><span class="why-toggle" onclick="toggleWhy('w_ambient')">? Why this matters</span><div class="why-box" id="w_ambient">Cold stores reduce battery life, create lens fog, and trigger extra safety rules. Drone implementation risk is penalised in frozen environments.</div></div>
+        <div class="fg"><label class="fl">SKU Velocity A% (fast movers)</label><input type="number" id="q_velA" value="65" min="0" max="100" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_vel')">? Why this matters</span><div class="why-box" id="w_vel">High A-velocity items justify more frequent counts. Reach-truck cameras are already handling those pallets daily — boosting their efficiency score.</div></div>
+        <div class="fg"><label class="fl">Labour Cost (฿/hr)</label><input type="number" id="q_labour" value="75" min="1" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_labour')">? Why this matters</span><div class="why-box" id="w_labour">Higher labour costs boost the Labour Saving score for cameras and reduce scissor lift attractiveness. Thailand's low labour costs reduce automation ROI vs global benchmarks.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="card">
+    <div class="card-hdr" onclick="coll('secB')"><div class="sdot">B</div>Process &amp; Frequency<span id="caretSecB" style="margin-left:auto;font-size:10px;font-weight:400;opacity:.65;">▼ Collapse</span></div>
+    <div class="coll-body open card-body" id="secB-body">
+      <div class="g4">
+        <div class="fg"><label class="fl">Cycle Count % Locations / Week</label><input type="number" id="q_cyclepct" value="10" min="0" max="100" step="0.5" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_cycle')">? Why this matters</span><div class="why-box" id="w_cycle">High weekly cycle count % means RT cameras shine — they already handle those pallets daily. At low %, automation's labour saving shrinks.</div></div>
+        <div class="fg"><label class="fl">Annual Blitz Hours Available</label><input type="number" id="q_blitz" value="24" min="4" max="168" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_blitz')">? Why this matters</span><div class="why-box" id="w_blitz">Under 24h heavily favours drones (fastest sweep). Generous windows make scissor-lift audits more acceptable.</div></div>
+        <div class="fg"><label class="fl">Variance SLA (days)</label><input type="number" id="q_sla" value="2" min="1" max="30" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_sla')">? Why this matters</span><div class="why-box" id="w_sla">Short SLA gives more weight to fast after-hours solutions (drones) over slower batch photo reviews.</div></div>
+        <div class="fg"><label class="fl">Recount Threshold (%)</label><input type="number" id="q_recount" value="2" min="0.1" max="20" step="0.1" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_recount')">? Why this matters</span><div class="why-box" id="w_recount">Tight thresholds mean many recounts. Hurts cameras (manual revisit). Favours drones with AI that recount in flight.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="card">
+    <div class="card-hdr" onclick="coll('secC')"><div class="sdot">C</div>Contract, IT &amp; Safety<span id="caretSecC" style="margin-left:auto;font-size:10px;font-weight:400;opacity:.65;">▼ Collapse</span></div>
+    <div class="coll-body open card-body" id="secC-body">
+      <div class="g3">
+        <div class="fg"><label class="fl">Penalty per Mis-Ship (฿)</label><input type="number" id="q_penalty" value="0" min="0" oninput="liveScore()"/><span class="why-toggle" onclick="toggleWhy('w_penalty')">? Why this matters</span><div class="why-box" id="w_penalty">Larger penalties boost Audit Confidence scores for AI counting. High penalties justify premium accuracy solutions.</div></div>
+        <div class="fg"><label class="fl">Wi-Fi Coverage</label><select id="q_wifi" onchange="liveScore()"><option value="good">Good / Reliable</option><option value="weak">Weak / Patchy</option></select><span class="why-toggle" onclick="toggleWhy('w_wifi')">? Why this matters</span><div class="why-box" id="w_wifi">Weak Wi-Fi forces drones to buffer and bulk-upload, and makes streaming camera solutions unreliable. Both lose Implementation Risk points.</div></div>
+        <div class="fg"><label class="fl">Drone Licence Available on Site?</label><select id="q_dronelic" onchange="liveScore()"><option value="yes">Yes</option><option value="no">No</option></select><span class="why-toggle" onclick="toggleWhy('w_dronelic')">? Why this matters</span><div class="why-box" id="w_dronelic">Without a licensed pilot on site, the site depends on the supplier. Increases Implementation Risk and supplier dependency.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;padding-bottom:6px;">
+    <button class="btn-p" onclick="runScore()">⚡ Generate Recommendation</button>
+  </div>
+</div>
+
+<!-- ══ TAB 2: RESULTS ══ -->
+<div class="panel" id="panel1">
+  <div id="resEmpty" class="empty-st"><div class="big">🎯</div><div class="ttl">No analysis yet</div><div class="sub">Complete the Questionnaire and click Generate Recommendation.</div><button class="btn-p" onclick="goTab(0)">← Go to Questionnaire</button></div>
+  <div id="resContent" style="display:none;">
+    <div id="narrativeCard" class="fade"></div>
+    <div id="scoreCards" class="fade score-grid"></div>
+    <div id="softRisks" class="fade"></div>
+    <div id="h2hCard" class="fade"></div>
+    <div class="card fade"><div class="card-hdr">📊 Criteria Score Breakdown</div><div class="card-body" style="overflow-x:auto;" id="critTable"></div></div>
+    <div class="card fade"><div class="card-hdr">🕸️ Radar — All Active Solutions vs All Criteria</div><div class="card-body"><canvas id="radarChart" height="320"></canvas></div></div>
+    <div id="sensitivityCard" class="fade"></div>
+    <div id="blocksCard" class="fade"></div>
+    <div id="ctaCard" class="fade"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:8px;">
+      <button class="btn-ghost btn-sm" onclick="goTab(2)">Adjust Weights →</button>
+      <button class="btn-ghost btn-sm" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB 3: WEIGHTS ══ -->
+<div class="panel" id="panel2">
+  <div class="card">
+    <div class="card-hdr">⚡ Quick Weight Presets</div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:13px;">One click to apply weights suited to your decision context. Fine-tune with the sliders below.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="preset-btn" id="preset-ehs" onclick="applyPreset('ehs')">🦺 EHS-Focused<br><span style="font-size:10px;font-weight:400;">Upcoming audit or incident</span></button>
+        <button class="preset-btn" id="preset-cost" onclick="applyPreset('cost')">💰 Cost-Constrained<br><span style="font-size:10px;font-weight:400;">Closed-book, tight budget</span></button>
+        <button class="preset-btn" id="preset-speed" onclick="applyPreset('speed')">⚡ Speed-Critical<br><span style="font-size:10px;font-weight:400;">Short annual blitz window</span></button>
+        <button class="preset-btn" id="preset-accuracy" onclick="applyPreset('accuracy')">🎯 Accuracy-Critical<br><span style="font-size:10px;font-weight:400;">High-value stock, tight SLA</span></button>
+        <button class="preset-btn" id="preset-default" onclick="applyPreset('default')">⚖️ Balanced<br><span style="font-size:10px;font-weight:400;">Default weighting</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">⚖️ Fine-Tune Weights</div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Weights are normalised automatically — changing one does not require rebalancing others. Results update live on the Results tab.</p>
+      <div id="weightSliders"></div>
+      <button class="btn-o btn-sm" onclick="applyPreset('default')" style="margin-top:8px;">↺ Reset to Defaults</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr" onclick="coll('critExp')">📘 What Each Criterion Measures<span id="caretCritExp" style="margin-left:auto;font-size:10px;font-weight:400;opacity:.65;">▼ Expand</span></div>
+    <div class="coll-body" id="critExp-body">
+      <div class="card-body" style="font-size:12.5px;line-height:1.8;color:var(--text);">
+        <div class="g2">
+          <div>
+            <strong style="color:var(--navy);">Labour Saving</strong> — Reduction in people needed for counting.<br>
+            <strong style="color:var(--navy);">Capital Cost (Capex)</strong> — Upfront investment. Critical for closed-book contracts.<br>
+            <strong style="color:var(--navy);">Speed</strong> — Completion time for a full count. Critical for tight blitz windows.<br>
+            <strong style="color:var(--navy);">Audit Confidence</strong> — Reliability and auditability of count data.
+          </div>
+          <div>
+            <strong style="color:var(--navy);">Implementation Risk</strong> — Complexity: IT, training, supplier dependency.<br>
+            <strong style="color:var(--navy);">Safety / EHS</strong> — Injury and incident risk. DHL culture weights this heavily.<br>
+            <strong style="color:var(--navy);">Downtime Avoided</strong> — Can operations continue during counting?<br>
+            <strong style="color:var(--navy);">Accuracy</strong> — Raw counting precision. Affects write-offs and recount cost.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB 4: SCENARIOS ══ -->
+<div class="panel" id="panel3">
+  <div class="card"><div class="card-hdr">💾 Scenario Manager</div>
+    <div class="card-body">
+      <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="scName" placeholder="BSLC — June 2026 — Denis" style="width:230px;"/>
+        <button class="btn-o btn-sm" onclick="saveScenario()">Save</button>
+        <select id="scSel" style="width:200px;font-size:12px;" onchange="loadScenario(this.value)"><option value="">— Load scenario —</option></select>
+        <button class="btn-o btn-sm" onclick="exportJSON()">📤 Export JSON</button>
+        <label class="btn-o btn-sm" style="cursor:pointer;">📥 Import<input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+        <button class="btn-ghost btn-sm" onclick="clearAll()" style="color:var(--red);border-color:var(--red);">Clear All</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Saved in browser. Export JSON for SharePoint or colleague sharing.</p>
+    </div>
+  </div>
+  <div class="card"><div class="card-hdr" onclick="coll('assump')">📋 Scoring Methodology<span style="margin-left:auto;font-size:10px;font-weight:400;opacity:.65;" id="caretAssump">▼ Expand</span></div>
+    <div class="coll-body" id="assump-body"><div class="card-body">
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;">Each solution is scored 1–5 on 8 criteria. Raw scores are adjusted based on site inputs, then multiplied by criteria weights and summed to produce a weighted total out of 5. <strong>Hard blocks</strong> apply when a solution is physically incompatible (e.g. high double-deep %). <strong>Hybrid flags</strong> apply when partial incompatibility exists — the solution can handle most locations but manual handling is needed for exceptions. The recommendation is the highest non-blocked weighted score.</p>
+    </div></div>
+  </div>
+</div>
+
+<script>
+const SOLUTIONS=[
+  {id:'rtcam_ai', name:'Reach Truck + Camera (AI)',    short:'RT+Cam AI',  icon:'📷', base:{labour:4,capex:3,speed:4,audit:3,implRisk:2,safety:3,downtime:3,accuracy:4}},
+  {id:'rtcam_std',name:'Reach Truck + Camera (Basic)', short:'RT+Cam Std', icon:'🎥', base:{labour:3,capex:4,speed:3,audit:2,implRisk:2,safety:3,downtime:2,accuracy:3}},
+  {id:'drone_ai', name:'Drone — Case Count (AI)',      short:'Drone AI',   icon:'🤖', base:{labour:4,capex:1,speed:4,audit:4,implRisk:3,safety:3,downtime:4,accuracy:5}},
+  {id:'drone_ocr',name:'Drone — Data Extraction (OCR)',short:'Drone OCR',  icon:'🚁', base:{labour:3,capex:2,speed:3,audit:3,implRisk:3,safety:3,downtime:4,accuracy:3}},
+  {id:'scissor',  name:'Scissor Lift (Manual)',        short:'Scissor',    icon:'🏗️', base:{labour:1,capex:1,speed:2,audit:2,implRisk:4,safety:2,downtime:1,accuracy:3}},
+  {id:'rt_ret',   name:'Reach Truck (Retrieval)',       short:'RT Retrieval',icon:'🏭', base:{labour:2,capex:4,speed:2,audit:3,implRisk:3,safety:2,downtime:1,accuracy:4}},
+];
+const DEFAULT_WEIGHTS={labour:0.20,capex:0.15,speed:0.15,audit:0.10,implRisk:0.10,safety:0.10,downtime:0.10,accuracy:0.10};
+const PRESETS={
+  default:{label:'Balanced',weights:{labour:0.20,capex:0.15,speed:0.15,audit:0.10,implRisk:0.10,safety:0.10,downtime:0.10,accuracy:0.10}},
+  ehs:    {label:'EHS-Focused',weights:{labour:0.12,capex:0.10,speed:0.10,audit:0.10,implRisk:0.15,safety:0.30,downtime:0.08,accuracy:0.05}},
+  cost:   {label:'Cost-Constrained',weights:{labour:0.28,capex:0.25,speed:0.10,audit:0.08,implRisk:0.08,safety:0.08,downtime:0.07,accuracy:0.06}},
+  speed:  {label:'Speed-Critical',weights:{labour:0.12,capex:0.08,speed:0.30,audit:0.10,implRisk:0.10,safety:0.10,downtime:0.15,accuracy:0.05}},
+  accuracy:{label:'Accuracy-Critical',weights:{labour:0.10,capex:0.10,speed:0.10,audit:0.20,implRisk:0.10,safety:0.08,downtime:0.07,accuracy:0.25}},
+};
+const CRIT_LABELS={labour:'Labour Saving',capex:'Capital Cost',speed:'Speed',audit:'Audit Confidence',implRisk:'Implementation Risk',safety:'Safety / EHS',downtime:'Downtime Avoided',accuracy:'Accuracy'};
+const COLORS=['#0C1F3D','#DC2626','#16A34A','#D97706','#7C3AED'];
+
+let weights={...DEFAULT_WEIGHTS};
+let activeSols=new Set(SOLUTIONS.map(s=>s.id));
+let lastScores=null;
+let lastInp=null;
+let chartR=null;
+let activePreset='default';
+
+function goTab(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tbtn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===1&&lastScores){
+    lastInp=getInputs();
+    lastScores=scoreAll(lastInp);
+    renderResults(lastScores,lastInp);
+  }
+}
+
+function toggleWhy(id){document.getElementById(id)?.classList.toggle('open');}
+
+function coll(id){
+  const body=document.getElementById(id+'-body');if(!body)return;
+  body.classList.toggle('open');const open=body.classList.contains('open');
+  const cr=document.getElementById('caret'+id.charAt(0).toUpperCase()+id.slice(1));
+  if(cr)cr.textContent=open?'▼ Collapse':'▶ Expand';
+}
+
+// ── SOLUTION TOGGLES ──────────────────────────────────────────
+function renderSolToggles(){
+  const c=document.getElementById('solToggles');if(!c)return;
+  c.innerHTML=SOLUTIONS.map(sol=>{
+    const on=activeSols.has(sol.id);
+    return `<div id="soltog-${sol.id}" onclick="toggleSol('${sol.id}')"
+      style="border:2px solid ${on?'var(--navy)':'var(--border)'};border-radius:9px;padding:11px;text-align:center;cursor:pointer;background:${on?'var(--pale)':'#fff'};transition:all .18s;user-select:none;">
+      <div style="font-size:22px;margin-bottom:5px;">${sol.icon}</div>
+      <div style="font-size:11px;font-weight:800;color:var(--navy);line-height:1.3;margin-bottom:6px;">${sol.name}</div>
+      <div style="width:16px;height:16px;border-radius:50%;border:2px solid ${on?'var(--navy)':'var(--border)'};background:${on?'var(--navy)':'transparent'};color:#fff;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">${on?'✓':''}</div>
+    </div>`;
+  }).join('');
+}
+function toggleSol(id){
+  if(activeSols.has(id)){
+    if(activeSols.size<=2){alert('Minimum 2 solutions required.');return;}
+    activeSols.delete(id);
+  } else activeSols.add(id);
+  renderSolToggles();
+  if(lastScores){lastInp=getInputs();lastScores=scoreAll(lastInp);if(document.getElementById('panel1').classList.contains('active'))renderResults(lastScores,lastInp);}
+}
+
+// ── INPUTS ────────────────────────────────────────────────────
+function getInputs(){
+  return{
+    locs:parseFloat(v('q_locs'))||6000, height:parseFloat(v('q_height'))||8,
+    aisle:parseFloat(v('q_aisle'))||3.0, ceiling:parseFloat(v('q_ceiling'))||600,
+    doubleDep:parseFloat(v('q_doubledep'))||0, partial:parseFloat(v('q_partial'))||10,
+    label:v('q_label'), glare:v('q_glare'), ambient:v('q_ambient'),
+    velA:parseFloat(v('q_velA'))||65, labour:parseFloat(v('q_labour'))||75,
+    cyclepct:parseFloat(v('q_cyclepct'))||10, blitz:parseFloat(v('q_blitz'))||24,
+    sla:parseFloat(v('q_sla'))||2, recount:parseFloat(v('q_recount'))||2,
+    contract:v('contractType'), penalty:parseFloat(v('q_penalty'))||0,
+    wifi:v('q_wifi'), dronelic:v('q_dronelic'),
+  };
+}
+
+// ── SCORING ENGINE ────────────────────────────────────────────
+function scoreAll(inp){
+  const scores={};
+  const activeSolList=SOLUTIONS.filter(s=>activeSols.has(s.id));
+  activeSolList.forEach(sol=>{
+    const s={...sol.base};
+    const blocks=[];
+    const hybrids=[];
+    const softRisks=[];
+    const reasons={}; // per-criterion explanation for narratives
+    Object.keys(CRIT_LABELS).forEach(k=>reasons[k]='');
+
+    if(sol.id==='rtcam_ai'||sol.id==='rtcam_std'){
+      const isAI=sol.id==='rtcam_ai';
+      if(inp.velA>60){s.labour=Math.min(5,s.labour+1);reasons.labour='High A-velocity ('+inp.velA+'%) — RT already handles these pallets daily';}
+      if(inp.cyclepct>8){s.speed=Math.min(5,s.speed+1);reasons.speed='High cycle count frequency ('+inp.cyclepct+'%/wk) boosts RT camera value';}
+      if(inp.wifi==='weak'){s.implRisk=Math.max(1,s.implRisk-1);s.accuracy=Math.max(1,s.accuracy-1);softRisks.push('Weak Wi-Fi — camera solution streams video. Verify signal strength in all aisles.');}
+      if(inp.glare==='yes'){s.accuracy=Math.max(1,s.accuracy-1);softRisks.push('Shrink-wrap glare detected — camera accuracy reduced. Consider polarised lenses.');}
+      if(inp.label==='mixed'){s.accuracy=Math.max(1,s.accuracy-1);softRisks.push('Mixed label quality — budget for label audit before deployment.');}
+      if(inp.contract==='open'){s.capex=Math.min(5,s.capex+1);reasons.capex='Open-book contract — customer reimburses capex';}
+      if(inp.height>8){s.safety=Math.min(5,s.safety+1);reasons.safety='High rack ('+inp.height+'m) — camera eliminates manual work-at-height';}
+    }
+
+    if(sol.id==='drone_ai'||sol.id==='drone_ocr'){
+      const isAI=sol.id==='drone_ai';
+      if(inp.aisle<3.0){s.speed=Math.max(1,s.speed-1);s.implRisk=Math.max(1,s.implRisk-1);reasons.speed='Narrow aisles ('+inp.aisle+'m) limit drone manoeuvrability';}
+      if(inp.ceiling<500){s.speed=Math.max(1,s.speed-1);s.implRisk=Math.max(1,s.implRisk-1);softRisks.push('Ceiling clearance below 500mm — confirm safe hover height with supplier.');}
+      if(inp.ambient==='frozen'||inp.ambient==='chilled'){s.implRisk=Math.max(1,s.implRisk-1);softRisks.push((inp.ambient==='frozen'?'Frozen':'Chilled')+' warehouse — confirm battery runtime and lens performance with drone supplier.');}
+      if(inp.wifi==='weak'){s.implRisk=Math.max(1,s.implRisk-1);softRisks.push('Weak Wi-Fi — drone will buffer and bulk-upload. Confirm data transfer plan with supplier.');}
+      if(inp.dronelic==='no'){s.implRisk=Math.max(1,s.implRisk-1);softRisks.push('No drone licence on site — include supplier pilot cost in ROI calculation.');}
+      if(inp.blitz<24){s.speed=Math.min(5,s.speed+1);s.downtime=Math.min(5,s.downtime+1);reasons.speed='Short blitz window ('+inp.blitz+'h) favours fastest solution';}
+      if(inp.sla<=1){s.audit=Math.min(5,s.audit+1);}
+      if(inp.recount<2&&isAI){s.audit=Math.min(5,s.audit+1);reasons.audit='Tight recount threshold — drone AI can auto-recount in flight';}
+      if(inp.contract==='open'){s.capex=Math.min(5,s.capex+1);}
+      if(inp.labour>100){s.labour=Math.min(5,s.labour+1);reasons.labour='High labour cost (฿'+inp.labour+'/hr) boosts automation labour saving score';}
+      if(inp.penalty>50000&&isAI){s.audit=Math.min(5,s.audit+1);reasons.audit='High mis-ship penalty (฿'+inp.penalty+') justifies premium AI accuracy';}
+      if(inp.label==='mixed'&&!isAI){s.accuracy=Math.max(1,s.accuracy-1);softRisks.push('Mixed labels reduce OCR accuracy. Consider Drone AI case count instead.');}
+
+      // PARTIAL BLOCK — double-deep
+      if(inp.doubleDep>50){
+        blocks.push('Double-deep racking '+inp.doubleDep+'% — too high for practical drone deployment');
+      } else if(inp.doubleDep>0){
+        const handlable=Math.round(100-inp.doubleDep);
+        hybrids.push('Double-deep: drone handles '+handlable+'% of locations. Manual method needed for remaining '+inp.doubleDep+'% — factor into ROI.');
+        s.implRisk=Math.max(1,s.implRisk-1);
+      }
+      // PARTIAL BLOCK — partial pallets
+      if(inp.partial>75){
+        blocks.push('Partial pallets '+inp.partial+'% too high — labels hidden, AI counting unreliable');
+      } else if(inp.partial>25&&isAI){
+        s.accuracy=Math.max(1,s.accuracy-1);
+        hybrids.push('Partial pallets '+inp.partial+'% — AI case count accuracy reduced for partial positions.');
+      } else if(inp.partial>25&&!isAI){
+        s.accuracy=Math.max(1,s.accuracy-1);
+        softRisks.push('Partial pallets '+inp.partial+'% may reduce OCR accuracy where labels are not visible.');
+      }
+    }
+
+    if(sol.id==='scissor'){
+      if(inp.locs>5000){s.labour=Math.max(1,s.labour-1);reasons.labour='Large site ('+inp.locs.toLocaleString()+' locs) makes scissor lift labour intensive';}
+      if(inp.locs>10000){s.labour=Math.max(1,s.labour-1);}
+      if(inp.locs>20000){s.speed=Math.max(1,s.speed-1);}
+      if(inp.height>11){s.safety=Math.max(1,s.safety-1);softRisks.push('Rack height '+inp.height+'m — work-at-height risk elevated for scissor lift. Review EHS procedure.');}
+      if(inp.blitz<24){s.speed=Math.max(1,s.speed-1);}
+      if(inp.contract==='closed'){s.capex=Math.min(5,s.capex+1);reasons.capex='Closed-book contract favours lowest-capex solution';}
+    }
+
+    if(sol.id==='rt_ret'){
+      // RT retrieval: physically brings pallet down — thorough but slow and disruptive
+      if(inp.partial>25){s.accuracy=Math.min(5,s.accuracy+1);reasons.accuracy='Physical retrieval verifies partial pallet contents — highest accuracy for mixed pallets';}
+      if(inp.locs>8000){s.speed=Math.max(1,s.speed-1);reasons.speed='Large site ('+inp.locs.toLocaleString()+' locs) with physical retrieval is very time-intensive';}
+      if(inp.blitz<24){s.speed=Math.max(1,s.speed-1);}
+      if(inp.height>8){s.safety=Math.max(1,s.safety-1);softRisks.push('Reach truck retrieval at '+inp.height+'m — increased EHS risk from high-level pallet handling. Ensure trained operators.');}
+      if(inp.contract==='closed'){s.capex=Math.min(5,s.capex+1);}
+      // RT retrieval is maximally disruptive — aisles fully blocked during count
+      if(inp.cyclepct>10){s.downtime=Math.max(1,s.downtime-1);reasons.downtime='High cycle count frequency with RT retrieval causes significant ongoing operational disruption';}
+      // Glare and label quality do not affect physical retrieval
+      reasons.accuracy=reasons.accuracy||'Physical pallet handling gives highest verification confidence';
+    }
+
+    const totalW=Object.values(weights).reduce((a,b)=>a+b,0);
+    const weighted=Object.keys(weights).reduce((sum,k)=>sum+(weights[k]/totalW)*(s[k]||0),0);
+    scores[sol.id]={...s,weighted:parseFloat(weighted.toFixed(3)),blocks,hybrids,softRisks,reasons,blocked:blocks.length>0,isHybrid:hybrids.length>0};
+  });
+  return scores;
+}
+
+function liveScore(){
+  if(lastScores){
+    lastInp=getInputs();lastScores=scoreAll(lastInp);
+    if(document.getElementById('panel1').classList.contains('active'))renderResults(lastScores,lastInp);
+  }
+}
+function runScore(){
+  lastInp=getInputs();lastScores=scoreAll(lastInp);
+  renderResults(lastScores,lastInp);
+  document.getElementById('tab1').classList.add('done');
+  document.getElementById('resEmpty').style.display='none';
+  document.getElementById('resContent').style.display='block';
+  goTab(1);
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderResults(scores,inp){
+  const activeSolList=SOLUTIONS.filter(s=>activeSols.has(s.id));
+  const eligible=activeSolList.filter(s=>!scores[s.id]?.blocked).sort((a,b)=>scores[b.id].weighted-scores[a.id].weighted);
+  const blocked=activeSolList.filter(s=>scores[s.id]?.blocked);
+  const allSorted=[...eligible,...blocked];
+  const winner=eligible[0];
+  const runner=eligible[1];
+  if(!winner)return;
+  const ws=scores[winner.id];
+  const rs=runner?scores[runner.id]:null;
+
+  // ── NARRATIVE ──
+  const site=v('siteName')||'this site';
+  const topCrits=Object.keys(CRIT_LABELS).sort((a,b)=>(weights[b]||0)*ws[b]-(weights[a]||0)*ws[a]).slice(0,3);
+  const reasonTexts=topCrits.map(k=>{
+    const r=ws.reasons[k];
+    return r?r:`${CRIT_LABELS[k]} score of ${ws[k]}/5`;
+  });
+  const contractNote=inp.contract==='closed'?'The closed-book contract favours lower-capex options.':'The open-book contract reduces capex concerns.';
+  const narrative=`<strong>${winner.name}</strong> scores highest for ${site} at <strong>${(ws.weighted/5*100).toFixed(0)}%</strong>. `+
+    `Key drivers: ${reasonTexts.join('; ')}. ${contractNote}`+
+    (inp.blitz<24?` The ${inp.blitz}h blitz window particularly favours speed-optimised solutions.`:'')+
+    (runner?` <strong>${runner.name}</strong> is the strongest alternative at ${(rs.weighted/5*100).toFixed(0)}% — a viable option if the primary recommendation is rejected on cost or client preference.`:'');
+
+  document.getElementById('narrativeCard').innerHTML=`<div class="narrative-card">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+      <div style="font-size:10.5px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.8px;">✅ Recommendation</div>
+    </div>
+    <div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px;">${winner.icon} ${winner.name}</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.7;">${narrative}</div>
+  </div>`;
+
+  // ── SCORE CARDS ──
+  let sc='';
+  allSorted.forEach(sol=>{
+    const s=scores[sol.id];
+    const pct=(s.weighted/5*100).toFixed(0);
+    const isW=sol.id===winner.id,isR=sol.id===runner?.id,isB=s.blocked,isH=s.isHybrid;
+    sc+=`<div class="score-card${isW?' winner':isB?' blocked':isH?' hybrid':isR?' runner':''}">
+      ${isW?'<div class="badge-win">⭐ Best</div>':''}
+      ${isR&&!isW?'<div class="badge-run">2nd</div>':''}
+      ${isB?'<div class="badge-blk">🚫 Blocked</div>':''}
+      ${isH&&!isB?'<div class="badge-hyb">⚠ Hybrid</div>':''}
+      <div class="score-icon">${sol.icon}</div>
+      <div class="score-name">${sol.name}</div>
+      <div class="score-val">${isB?'—':pct+'%'}</div>
+      <div class="score-pct">${isB?'Not suitable':isH?'Hybrid required':'Weighted score'}</div>
+      <div class="sbar-wrap"><div class="sbar" style="width:${isB?0:pct}%;background:${isW?'var(--green)':isB?'var(--red)':isH?'var(--amber)':isR?'var(--navy)':'#9CA3AF'};"></div></div>
+      ${isB?`<div class="block-list">${s.blocks.map(b=>'• '+b).join('<br>')}</div>`:''}
+      ${isH&&!isB?`<div class="hybrid-list">${s.hybrids.map(h=>'• '+h).join('<br>')}</div>`:''}
+    </div>`;
+  });
+  document.getElementById('scoreCards').innerHTML=sc;
+
+  // ── SOFT RISKS ──
+  const allRisks=[...new Set(eligible.flatMap(sol=>scores[sol.id].softRisks))];
+  document.getElementById('softRisks').innerHTML=allRisks.length>0
+    ?`<div class="card"><div class="card-hdr" style="background:var(--amber);">⚠️ Soft Risk Flags — Action Before Deployment</div><div class="card-body">${allRisks.map(r=>`<div class="alert al-a" style="margin-top:${r===allRisks[0]?0:4}px;">${r}</div>`).join('')}</div></div>`
+    :`<div class="alert al-g">✅ No soft risk flags for this site profile.</div>`;
+
+  // ── HEAD TO HEAD ──
+  if(winner&&runner){
+    let h2h=`<div class="card"><div class="card-hdr">🆚 Head-to-Head: ${winner.short} vs ${runner.short}</div><div class="card-body" style="overflow-x:auto;">
+      <table class="h2h-tbl"><thead><tr><th>Criterion</th><th>${winner.icon} ${winner.name}</th><th>${runner.icon} ${runner.name}</th><th>Why the difference</th></tr></thead><tbody>`;
+    const totalW=Object.values(weights).reduce((a,b)=>a+b,0);
+    Object.keys(CRIT_LABELS).forEach(k=>{
+      const wv=ws[k],rv=rs[k],diff=wv-rv;
+      const rowCls=diff>0?'row-win':diff<0?'row-lose':'row-draw';
+      const wt=((weights[k]||0)/totalW*100).toFixed(0);
+      const why=buildH2HReason(k,wv,rv,ws,rs,inp,winner,runner);
+      h2h+=`<tr class="${rowCls}">
+        <td>${CRIT_LABELS[k]} <span style="color:var(--muted);font-size:10px;">(${wt}%)</span></td>
+        <td style="font-weight:${diff>=0?800:400};color:${diff>0?'var(--green)':diff<0?'var(--red)':'var(--muted)'};">${wv}/5 ${diff>0?'▲':diff<0?'▼':'='}</td>
+        <td style="font-weight:${diff<=0?800:400};color:${diff<0?'var(--green)':diff>0?'var(--red)':'var(--muted)'};">${rv}/5 ${diff<0?'▲':diff>0?'▼':'='}</td>
+        <td style="font-size:11.5px;color:var(--muted);">${why}</td>
+      </tr>`;
+    });
+    h2h+=`</tbody></table></div></div>`;
+    document.getElementById('h2hCard').innerHTML=h2h;
+  } else document.getElementById('h2hCard').innerHTML='';
+
+  // ── CRITERIA TABLE ──
+  const totalW2=Object.values(weights).reduce((a,b)=>a+b,0);
+  let th=`<table class="crit-tbl"><thead><tr><th>Criteria (weight)</th>${allSorted.map(s=>`<th>${s.icon} ${s.short}</th>`).join('')}</tr></thead><tbody>`;
+  Object.keys(CRIT_LABELS).forEach(k=>{
+    const maxS=Math.max(...eligible.map(s=>scores[s.id][k]));
+    th+=`<tr><td>${CRIT_LABELS[k]} <span style="color:var(--muted);font-size:10px;">(${((weights[k]||0)/totalW2*100).toFixed(0)}%)</span></td>`;
+    allSorted.forEach(sol=>{
+      const sv=scores[sol.id][k];const isB=scores[sol.id].blocked;
+      const isMax=sv===maxS&&!isB;
+      th+=`<td class="${sol.id===winner.id?'tr-win':''}" style="${isB?'color:var(--muted);':isMax?'font-weight:800;color:var(--green);':''}">${isB?'—':sv+'/5'}</td>`;
+    });
+    th+='</tr>';
+  });
+  th+=`<tr style="background:var(--pale);"><td style="font-weight:800;">Weighted Total</td>${allSorted.map(sol=>{const s=scores[sol.id];return`<td style="font-weight:800;color:${sol.id===winner.id?'var(--green)':s.blocked?'var(--muted)':s.isHybrid?'var(--amber)':'var(--navy)'};">${s.blocked?'N/A':(s.weighted/5*100).toFixed(1)+'%'}</td>`;}).join('')}</tr>`;
+  th+='</tbody></table>';
+  document.getElementById('critTable').innerHTML=th;
+
+  // ── RADAR ──
+  const rDS=eligible.map((sol,i)=>({
+    label:sol.name,
+    data:Object.keys(CRIT_LABELS).map(k=>scores[sol.id][k]),
+    borderColor:COLORS[i],backgroundColor:COLORS[i]+'18',borderWidth:2,pointBackgroundColor:COLORS[i]
+  }));
+  if(chartR)chartR.destroy();
+  chartR=new Chart(document.getElementById('radarChart').getContext('2d'),{
+    type:'radar',data:{labels:Object.values(CRIT_LABELS),datasets:rDS},
+    options:{responsive:true,scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9}},pointLabels:{font:{size:10.5,weight:'600'},color:'#0C1F3D'},grid:{color:'#E5E7EB'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:9}}}}
+  });
+
+  // ── SENSITIVITY ──
+  const sensItems=buildSensitivity(scores,inp,winner,eligible);
+  let sHtml=`<div class="card"><div class="card-hdr">🔍 Sensitivity Analysis — What Could Change the Recommendation</div><div class="card-body">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">These are the site inputs that most influence the current recommendation. Changing them could alter the result.</p>`;
+  sensItems.forEach(item=>{
+    sHtml+=`<div class="sens-item ${item.type}">
+      <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:3px;">${item.title}</div>
+      <div style="font-size:12px;color:var(--muted);">${item.desc}</div>
+    </div>`;
+  });
+  sHtml+='</div></div>';
+  document.getElementById('sensitivityCard').innerHTML=sHtml;
+
+  // ── BLOCKS ──
+  if(blocked.length>0){
+    let bh=`<div class="card"><div class="card-hdr" style="background:var(--red);">🚫 Site Incompatibility — Blocked Solutions</div><div class="card-body">`;
+    blocked.forEach(sol=>{
+      bh+=`<div style="border:1.5px solid var(--red);border-radius:9px;padding:14px;margin-bottom:10px;background:var(--red-lt);">
+        <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:7px;">${sol.icon} ${sol.name}</div>
+        <ul style="font-size:12px;color:var(--red);line-height:1.8;padding-left:18px;">${scores[sol.id].blocks.map(b=>`<li>${b}</li>`).join('')}</ul>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:7px;">Resolve the above constraints and re-run the questionnaire to make this solution viable.</div>
+      </div>`;
+    });
+    bh+='</div></div>';
+    document.getElementById('blocksCard').innerHTML=bh;
+  } else document.getElementById('blocksCard').innerHTML='';
+
+  // ── CTA ──
+  const shortlist=eligible.slice(0,2).map(s=>s.name).join(' and ');
+  document.getElementById('ctaCard').innerHTML=`<div class="cta-bar">
+    <div class="cta-text">
+      <strong>Next Step:</strong> Take your shortlist to the ROI calculators.<br>
+      Shortlisted: <strong>${shortlist}</strong>
+    </div>
+    <div class="cta-btns">
+      <button class="cta-btn" onclick="alert('Open the Annual Stock Count ROI tool on your SharePoint hub.')">📊 Annual Stock Count ROI</button>
+      <button class="cta-btn" onclick="alert('Open the Cycle Count ROI tool on your SharePoint hub.')">🔄 Cycle Count ROI</button>
+    </div>
+  </div>`;
+}
+
+function buildH2HReason(k,wv,rv,ws,rs,inp,winner,runner){
+  if(wv===rv)return 'Equal score for both solutions at this site profile.';
+  const higher=wv>rv?winner:runner;
+  const lower=wv>rv?runner:winner;
+  const diff=Math.abs(wv-rv);
+  const wr=ws.reasons[k]||rs.reasons[k]||'';
+  if(wr)return wr;
+  const defaults={
+    labour:'Labour intensity differs by solution type.',
+    capex:`${higher.short} has lower upfront investment.`,
+    speed:'Scanning speed and setup time differ between solutions.',
+    audit:`${higher.short} produces more auditable data for this site.`,
+    implRisk:`${lower.short} has higher deployment complexity for this profile.`,
+    safety:`${higher.short} reduces manual work-at-height exposure.`,
+    downtime:`${higher.short} allows more operations during counting.`,
+    accuracy:`${higher.short} achieves higher raw counting precision for these SKUs.`,
+  };
+  return defaults[k]||'Site profile affects this criterion differently per solution.';
+}
+
+function buildSensitivity(scores,inp,winner,eligible){
+  const items=[];
+  const droneIds=['drone_ai','drone_ocr'];
+  const droneActive=eligible.some(s=>droneIds.includes(s.id));
+  const cameraActive=eligible.some(s=>s.id==='rtcam_ai'||s.id==='rtcam_std');
+
+  // Hard block triggers
+  if(inp.doubleDep===0&&droneActive){
+    items.push({type:'flip',title:'⚠ Double-deep racking: any % would restrict drones',desc:`Currently 0%. Any non-zero double-deep % introduces a hybrid requirement for drone solutions. Above 50%, drones are blocked entirely.`});
+  }
+  if(inp.partial<75&&inp.partial>0&&droneActive){
+    items.push({type:'watch',title:'📊 Partial pallets: approaching vision block threshold',desc:`Currently ${inp.partial}%. Above 75%, all vision solutions (cameras and drones) are blocked. Current accuracy penalty applies above 25%.`});
+  }
+
+  // Contract flip
+  if(inp.contract==='closed'&&droneActive){
+    items.push({type:'watch',title:'💰 Contract type: open-book would boost drone competitiveness',desc:'Switching to open-book reduces capex concern for drones, potentially closing the gap between manual and automated recommendations.'});
+  }
+
+  // Labour rate crossover
+  if(inp.labour<80&&droneActive){
+    items.push({type:'stable',title:'฿ Labour rate: currently low — favours manual methods',desc:`At ฿${inp.labour}/hr, manual labour is cheap. As labour costs rise above ฿100/hr, automated solutions become significantly more competitive.`});
+  }
+
+  // Blitz window
+  if(inp.blitz>=24&&droneActive){
+    items.push({type:'stable',title:'⏱ Annual blitz window: generous — reduces drone speed advantage',desc:`At ${inp.blitz}h available, there is no urgent speed pressure. Reducing available hours below 12h would strongly favour drones.`});
+  }
+
+  // Wi-Fi
+  if(inp.wifi==='good'&&cameraActive){
+    items.push({type:'stable',title:'📶 Wi-Fi: good — camera and drone scores are unpenalised',desc:'If Wi-Fi coverage degrades, both camera (streaming) and drone (upload) solutions lose Implementation Risk points.'});
+  }
+
+  // Aisle width near threshold
+  if(inp.aisle>=2.8&&inp.aisle<3.5&&droneActive){
+    items.push({type:'watch',title:'↔ Aisle width: near drone threshold',desc:`At ${inp.aisle}m, drone performance is already adjusted. Below 2.8m, drone speed and implementation risk are significantly impacted.`});
+  }
+
+  return items.slice(0,5);
+}
+
+// ── WEIGHT PRESETS ────────────────────────────────────────────
+function applyPreset(key){
+  const p=PRESETS[key];if(!p)return;
+  weights={...p.weights};
+  activePreset=key;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('preset-'+key);if(el)el.classList.add('active');
+  buildWeightSliders();
+  if(lastScores){lastInp=getInputs();lastScores=scoreAll(lastInp);if(document.getElementById('panel1').classList.contains('active'))renderResults(lastScores,lastInp);}
+}
+
+function buildWeightSliders(){
+  const container=document.getElementById('weightSliders');
+  const descs={labour:'Reduction in manual labour for counting.',capex:'Upfront investment required.',speed:'How quickly a full count is completed.',audit:'Reliability and auditability of count data.',implRisk:'Complexity of deployment.',safety:'EHS injury and incident risk.',downtime:'Operations continuity during counting.',accuracy:'Raw counting precision.'};
+  container.innerHTML='';
+  Object.keys(weights).forEach(k=>{
+    container.innerHTML+=`<div class="wt-group"><div class="wt-hdr"><span class="wt-lbl">${CRIT_LABELS[k]}</span><span class="wt-val" id="wv-${k}">${Math.round(weights[k]*100)}%</span></div><div style="font-size:11px;color:var(--muted);margin-bottom:5px;">${descs[k]}</div><input type="range" id="ws-${k}" min="1" max="40" value="${Math.round(weights[k]*100)}" oninput="updateWeight('${k}')"/></div>`;
+  });
+}
+
+function updateWeight(k){
+  const val=parseFloat(document.getElementById('ws-'+k).value)||10;
+  weights[k]=val/100;document.getElementById('wv-'+k).textContent=val+'%';
+  activePreset='custom';document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  if(lastScores){lastInp=getInputs();lastScores=scoreAll(lastInp);if(document.getElementById('panel1').classList.contains('active'))renderResults(lastScores,lastInp);}
+}
+
+// ── SAVE / LOAD ───────────────────────────────────────────────
+function gather(){
+  const ids=['siteName','analystName','reportDate','contractType','q_locs','q_height','q_aisle','q_ceiling','q_doubledep','q_partial','q_label','q_glare','q_ambient','q_velA','q_labour','q_cyclepct','q_blitz','q_sla','q_recount','q_penalty','q_wifi','q_dronelic'];
+  const meta={};ids.forEach(id=>{const el=document.getElementById(id);if(el)meta[id]=el.value;});
+  return{meta,weights:{...weights},activeSols:[...activeSols],activePreset};
+}
+function restore(st){
+  if(!st)return;
+  Object.entries(st.meta||{}).forEach(([k,val])=>{const el=document.getElementById(k);if(el)el.value=val;});
+  if(st.weights)weights={...st.weights};
+  if(st.activeSols)activeSols=new Set(st.activeSols);else activeSols=new Set(SOLUTIONS.map(s=>s.id));
+  activePreset=st.activePreset||'default';
+  renderSolToggles();buildWeightSliders();
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  const pe=document.getElementById('preset-'+activePreset);if(pe)pe.classList.add('active');
+}
+async function saveScenario(){
+  const n=document.getElementById('scName').value.trim();if(!n){alert('Enter a name first.');return;}
+  try{await window.storage.set('dm:'+n,JSON.stringify({n,at:new Date().toISOString(),st:gather()}));alert(`"${n}" saved.`);loadList();}catch(e){alert('Save failed: '+e.message);}
+}
+async function loadList(){
+  try{const res=await window.storage.list('dm:');const sel=document.getElementById('scSel');sel.innerHTML='<option value="">— Load scenario —</option>';(res?.keys||[]).forEach(k=>{const nm=k.replace('dm:','');sel.innerHTML+=`<option value="${k}">${nm}</option>`;});}catch(e){}
+}
+async function loadScenario(key){
+  if(!key)return;
+  try{const res=await window.storage.get(key);if(!res?.value){alert('Not found.');return;}const data=JSON.parse(res.value);restore(data.st);document.getElementById('scName').value=data.n;goTab(0);}catch(e){alert('Load failed: '+e.message);}
+}
+async function clearAll(){
+  if(!confirm('Delete all saved scenarios?'))return;
+  try{const res=await window.storage.list('dm:');for(const k of(res?.keys||[]))await window.storage.delete(k);loadList();alert('Cleared.');}catch(e){alert(e.message);}
+}
+function exportJSON(){
+  const n=document.getElementById('scName').value.trim()||'decision-matrix';
+  const blob=new Blob([JSON.stringify({name:n,exportedAt:new Date().toISOString(),state:gather()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n.replace(/\s+/g,'-').toLowerCase()+'.json';a.click();
+}
+function importJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);restore(d.state||d.st);if(d.name)document.getElementById('scName').value=d.name;alert('Imported.');goTab(0);}catch(err){alert('Invalid JSON.');}};r.readAsText(f);
+}
+
+function v(id){const el=document.getElementById(id);return el?el.value:'';}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderSolToggles();
+buildWeightSliders();
+document.getElementById('preset-default').classList.add('active');
+loadList();
+</script>
+</body>
+</html>
